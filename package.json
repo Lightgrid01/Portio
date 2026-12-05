@@ -1,0 +1,23 @@
+{
+  "name": "portio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Portio: spending limits for AI agents, enforced on-chain on QDay Aevum testnet. Foundry contract, TypeScript SDK and Next.js app.",
+  "license": "MIT",
+  "packageManager": "pnpm@10.8.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @portio/sdk test && pnpm --filter web test",
+    "check:shanghai": "node tools/check-shanghai.mjs contracts/out"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

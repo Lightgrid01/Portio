@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 900" width="820" height="900" font-family="Outfit, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>How Portio decides each payment</title>
+  <desc>The contract checks each payment in a fixed order. Any failed check blocks it with a named reason. Otherwise it is held if above the owner's approval limit, or approved and paid immediately.</desc>
+  <defs><marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#A9B8AC"/></marker></defs>
+  <rect width="820" height="900" rx="24" fill="#0A0D0B"/>
+  <text x="410" y="42" text-anchor="middle" fill="#F2F5F0" font-size="22" font-weight="500">What happens when the agent calls pay()</text>
+  <text x="410" y="66" text-anchor="middle" fill="#A9B8AC" font-size="14">Checks run in this order. The first one that fails blocks the payment and names why.</text>
+
+  <rect x="150" y="90" width="330" height="48" rx="24" fill="#172019" stroke="#A8D5A2"/>
+  <text x="315" y="120" text-anchor="middle" fill="#F2F5F0" font-size="16" font-weight="500">pay(owner, payee, amount)</text>
+
+  <g font-size="15">
+    <g><rect x="150" y="170" width="330" height="48" rx="12" fill="#111612" stroke="#1F2A22"/><text x="315" y="200" text-anchor="middle" fill="#F2F5F0">Is the amount above zero?</text>
+       <rect x="520" y="174" width="250" height="40" rx="20" fill="#3d1a17"/><text x="645" y="199" text-anchor="middle" fill="#FF6B5E" font-size="14">Blocked: InvalidAmount</text></g>
+    <g><rect x="150" y="244" width="330" height="48" rx="12" fill="#111612" stroke="#1F2A22"/><text x="315" y="274" text-anchor="middle" fill="#F2F5F0">Has the owner set up this agent?</text>
+       <rect x="520" y="248" width="250" height="40" rx="20" fill="#3d1a17"/><text x="645" y="273" text-anchor="middle" fill="#FF6B5E" font-size="14">Blocked: NoAllowance</text></g>
+    <g><rect x="150" y="318" width="330" height="48" rx="12" fill="#111612" stroke="#1F2A22"/><text x="315" y="348" text-anchor="middle" fill="#F2F5F0">Is it switched on?</text>
+       <rect x="520" y="322" width="250" height="40" rx="20" fill="#3d1a17"/><text x="645" y="347" text-anchor="middle" fill="#FF6B5E" font-size="14">Blocked: Revoked</text></g>
+    <g><rect x="150" y="392" width="330" height="48" rx="12" fill="#111612" stroke="#1F2A22"/><text x="315" y="422" text-anchor="middle" fill="#F2F5F0">Has access not yet ended?</text>
+       <rect x="520" y="396" width="250" height="40" rx="20" fill="#3d1a17"/><text x="645" y="421" text-anchor="middle" fill="#FF6B5E" font-size="14">Blocked: Expired</text></g>
+    <g><rect x="150" y="466" width="330" height="48" rx="12" fill="#111612" stroke="#1F2A22"/><text x="315" y="496" text-anchor="middle" fill="#F2F5F0">Is the payee on the allowed list?</text>
+       <rect x="520" y="470" width="250" height="40" rx="20" fill="#3d1a17"/><text x="645" y="495" text-anchor="middle" fill="#FF6B5E" font-size="14">Blocked: NotAllowlisted</text></g>
+    <g><rect x="150" y="540" width="330" height="48" rx="12" fill="#111612" stroke="#1F2A22"/><text x="315" y="570" text-anchor="middle" fill="#F2F5F0">Is enough funded?</text>
+       <rect x="520" y="544" width="250" height="40" rx="20" fill="#3d1a17"/><text x="645" y="569" text-anchor="middle" fill="#FF6B5E" font-size="14">Blocked: InsufficientBalance</text></g>
+    <g><rect x="150" y="614" width="330" height="48" rx="12" fill="#111612" stroke="#1F2A22"/><text x="315" y="644" text-anchor="middle" fill="#F2F5F0">Does it fit in today's daily cap?</text>
+       <rect x="520" y="618" width="250" height="40" rx="20" fill="#3d1a17"/><text x="645" y="643" text-anchor="middle" fill="#FF6B5E" font-size="14">Blocked: CapExceeded</text></g>
+  </g>
+  <g stroke="#A9B8AC" stroke-width="2" fill="none" marker-end="url(#d)">
+    <path d="M315 138 V168"/><path d="M315 218 V242"/><path d="M315 292 V316"/><path d="M315 366 V390"/><path d="M315 440 V464"/><path d="M315 514 V538"/><path d="M315 588 V612"/>
+  </g>
+  <g stroke="#FF6B5E" stroke-width="1.5" fill="none" stroke-dasharray="4 4">
+    <path d="M480 194 H520"/><path d="M480 268 H520"/><path d="M480 342 H520"/><path d="M480 416 H520"/><path d="M480 490 H520"/><path d="M480 564 H520"/><path d="M480 638 H520"/>
+  </g>
+  <text x="498" y="186" text-anchor="middle" fill="#FF6B5E" font-size="11">no</text>
+
+  <rect x="150" y="706" width="330" height="48" rx="12" fill="#111612" stroke="#1F2A22"/>
+  <text x="315" y="736" text-anchor="middle" fill="#F2F5F0" font-size="15">Above the owner's approval limit?</text>
+  <path d="M315 662 V704" stroke="#A9B8AC" stroke-width="2" fill="none" marker-end="url(#d)"/>
+
+  <rect x="520" y="710" width="250" height="40" rx="20" fill="#3a2d12"/>
+  <text x="645" y="735" text-anchor="middle" fill="#F2B84B" font-size="14" font-weight="500">Held: funds reserved</text>
+  <path d="M480 730 H520" stroke="#F2B84B" stroke-width="1.5" fill="none" stroke-dasharray="4 4"/>
+  <text x="500" y="722" text-anchor="middle" fill="#F2B84B" font-size="11">yes</text>
+  <text x="645" y="772" text-anchor="middle" fill="#A9B8AC" font-size="12.5">the owner approves (paid) or rejects</text>
+  <text x="645" y="790" text-anchor="middle" fill="#A9B8AC" font-size="12.5">(funds go back to the agent's balance)</text>
+
+  <path d="M315 754 V800" stroke="#A9B8AC" stroke-width="2" fill="none" marker-end="url(#d)"/>
+  <text x="333" y="782" fill="#A9B8AC" font-size="11">no</text>
+  <rect x="150" y="802" width="330" height="48" rx="24" fill="#22331f" stroke="#A8D5A2"/>
+  <text x="315" y="832" text-anchor="middle" fill="#A8D5A2" font-size="16" font-weight="500">Approved: paid right now</text>
+  <text x="410" y="882" text-anchor="middle" fill="#A9B8AC" font-size="12.5">A block never reverts. It is a successful transaction whose Decision event names the reason.</text>
+</svg>
