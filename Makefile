@@ -62,5 +62,8 @@ verify-deployed: ## Prove the Aevum deployment is built from this source (run `m
 deploy-aevum: ## Deploy Portio to Aevum testnet. Needs PRIVATE_KEY in your shell (see README)
 	cd contracts && forge script script/Deploy.s.sol --rpc-url $(AEVUM_RPC) --broadcast
 
+snapshot: ## Save Portio's history into the web app so first-time visitors load instantly (then commit and push)
+	cd web && pnpm snapshot
+
 dev: ## Start the web app on http://localhost:3000
 	pnpm dev

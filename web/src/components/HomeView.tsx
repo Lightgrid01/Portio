@@ -28,7 +28,7 @@ const STATUS_TAG = { active: ["ok", "Active"], paused: ["bad", "Paused"], expire
 
 export function HomeView({ go }: { go: (view: "activity" | "limits") => void }) {
   const store = useStore();
-  const { owner, agents, selected, payments, loading, canAct, watching, setWatchOwner, watchOwner, error } = store;
+  const { owner, agents, selected, payments, loading, canAct, watching, setWatchOwner, watchOwner, error, progress } = store;
 
   if (!owner) return <Onboarding />;
   if (loading && agents.length === 0) {
@@ -36,6 +36,9 @@ export function HomeView({ go }: { go: (view: "activity" | "limits") => void }) 
       <>
         <div className="skeleton" />
         <div className="skeleton" />
+        <p className="muted" role="status">
+          Reading Portio’s history from the Aevum network{progress ? `: step ${progress.done} of ${progress.total}` : "…"}
+        </p>
       </>
     );
   }

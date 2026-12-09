@@ -158,7 +158,8 @@ How Portio handles what's specific to Aevum:
 
 - **Shanghai EVM.** The compiled bytecode is checked for newer opcodes (`tools/check-shanghai.mjs`, part of `make build`).
 - **1,000-block log limit.** The Aevum RPC rejects `eth_getLogs` over 1,000 blocks. The SDK reads every Portio event in
-  one chunked pass starting at the deploy block, and the app caches what it has read so only new blocks are fetched.
+  one chunked pass starting at the deploy block. A snapshot of that history ships with the app (`make snapshot`), and
+  each browser caches what it has read, so a first-time visitor only reads the blocks since the snapshot.
 - **No WebSocket RPC.** The app polls over HTTPS every few seconds and pauses while the tab is hidden.
 - **tUSD8 has 6 decimals.** All amounts are parsed and shown with exact integer math, never floats.
 - **Wallets.** The app discovers wallets with EIP-6963 and offers to add or switch to Aevum testnet.
@@ -190,12 +191,23 @@ It prints `MATCH` when the deployed contract is exactly this source.
 | --- | --- | --- |
 | `contracts/` | Solidity 0.8.28, built and tested with Foundry | 18 unit and fuzz tests, 2 invariant tests |
 | `packages/portio/` | `@portio/sdk`, TypeScript on viem | 18 tests against a local chain |
-| `web/` | Next.js app: Home, Activity, Limits | 8 end-to-end tests with a mock wallet |
+| `web/` | Next.js app: Home, Activity, Limits | 10 tests: 8 end-to-end with a mock wallet, 2 for the instant start from the history snapshot |
 | `agent/` | Python demo agent (web3.py) | 11 tests against a local chain |
 | `packages/aevum/`, `tools/` | chain config and helpers from the Aevum Starter Kit | |
 
 The tests use a real local chain (Foundry's `anvil`, set to Aevum's chain id and EVM version) with the real contract,
 not mocks of it, so what they prove is what runs.
+
+## Technologies used
+
+| Layer | Technology |
+| --- | --- |
+| Smart contract | Solidity 0.8.28, Foundry (`forge` tests, fuzzing and invariants; `anvil` local chain; `cast`) |
+| Chain | QDay Aevum testnet (chain 44005, Shanghai EVM), tUSD8 stablecoin |
+| SDK | TypeScript (strict), [viem](https://viem.sh) |
+| Web app | Next.js 16, React 19, EIP-6963 wallet discovery, hosted on Vercel |
+| Demo agent | Python 3, web3.py |
+| Tests and CI | Foundry, Vitest, jsdom, Testing Library, unittest, GitHub Actions |
 
 ## Run it yourself
 

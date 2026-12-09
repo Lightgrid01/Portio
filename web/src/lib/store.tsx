@@ -25,6 +25,7 @@ import {
 } from "@portio/sdk";
 import { batchMulticall, chain, deployBlock, demoOwner, explorerTx, knownNames, portioAddress } from "./config";
 import { useWallet } from "./wallet";
+import snapshotJson from "./snapshot.json";
 
 export type AgentStatus = "active" | "paused" | "expired";
 
@@ -70,6 +71,8 @@ interface StoreState {
   blockTimes: ReadonlyMap<bigint, number>;
   allStopped: boolean;
   loading: boolean;
+  /** How far the first read of the contract's history has got, while it is running. */
+  progress: { done: number; total: number } | undefined;
   syncing: boolean;
   error: string | undefined;
   lastSyncedAt: number | undefined;
@@ -128,6 +131,18 @@ function loadScan(): PortioScan | null {
   }
 }
 
+/** The history saved at build time (see scripts/snapshot.ts). Ignored when empty or for another contract. */
+function loadSnapshot(): PortioScan | null {
+  try {
+    const s = JSON.parse(JSON.stringify(snapshotJson), bigintReviver) as Partial<PortioScan> & { address?: string };
+    if (typeof s.toBlock !== "bigint" || !Array.isArray(s.decisions)) return null;
+    if (s.address?.toLowerCase() !== portioAddress.toLowerCase()) return null;
+    return s as PortioScan;
+  } catch {
+    return null;
+  }
+}
+
 const mergeScans = (base: PortioScan | null, next: PortioScan): PortioScan =>
   base === null
     ? next
@@ -150,6 +165,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [allRevoked, setAllRevoked] = useState(false);
   const [blockTimes, setBlockTimes] = useState<ReadonlyMap<bigint, number>>(new Map());
   const [loading, setLoading] = useState(true);
+  const [progress, setProgress] = useState<{ done: number; total: number } | undefined>();
   const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState<string | undefined>();
   const [lastSyncedAt, setLastSyncedAt] = useState<number | undefined>();
@@ -166,10 +182,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   // Restore saved state once, on the client.
   useEffect(() => {
+    // Start from whichever saved history reaches furthest: this browser's cache or the snapshot shipped with the app.
     const cached = loadScan();
-    if (cached) {
-      scanRef.current = cached;
-      setScan(cached);
+    const snapshot = loadSnapshot();
+    const best = cached && snapshot ? (cached.toBlock >= snapshot.toBlock ? cached : snapshot) : (cached ?? snapshot);
+    if (best) {
+      scanRef.current = best;
+      setScan(best);
+      setLoading(false);
     }
     try {
       setNames(JSON.parse(read(NAMES_KEY) ?? "{}") as Record<string, string>);
@@ -215,7 +235,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const head = await publicClient.getBlockNumber({ cacheTime: 0 });
       const from = (scanRef.current?.toBlock ?? deployBlock - 1n) + 1n;
       if (head >= from) {
-        const next = await reader.scanEvents({ fromBlock: from, toBlock: head });
+        const next = await reader.scanEvents({
+          fromBlock: from,
+          toBlock: head,
+          concurrency: 4,
+          onProgress: (done, total) => setProgress({ done, total }),
+        });
         const merged = mergeScans(scanRef.current, next);
         scanRef.current = merged;
         setScan(merged);
@@ -228,6 +253,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     } finally {
       busy.current = false;
       setSyncing(false);
+      setProgress(undefined);
       setLoading(false);
     }
   }, []);
@@ -376,6 +402,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     blockTimes,
     allStopped,
     loading,
+    progress,
     syncing,
     error,
     lastSyncedAt,
